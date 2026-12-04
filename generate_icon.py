@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Generate Rain Walker's mod menu icon: rain falling onto vanilla ice.
+"""Generate Rain Walker's mod menu icon: enchanted boots on an ice platform in the rain.
+
+The enchantment freezes a block of ice under your feet when you run or fall in the
+rain, so the icon is that moment: a dark storm sky streaked with vanilla rain, a pair
+of enchanted boots carrying the purple glint, and the ice (Blocks.ICE) they land on.
+It pairs with Lava Walker's boots on a lava crust.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
 the same script generated art approach as the rest of the suite. Deterministic:
@@ -188,30 +193,132 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
-
-def shade(px, factor):
-    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
-            min(255, int(px[2] * factor)), px[3])
+def over(dst, src):
+    """src composited onto an opaque dst."""
+    a = src[3] / 255.0
+    return tuple(int(round(d * (1 - a) + s * a)) for d, s in zip(dst[:3], src[:3])) + (255,)
 
 
-RAIN = (0xF4, 0xF9, 0xFF, 0xFF)
-DROP = (0x3E, 0x6C, 0xC0, 0xFF)
-COLUMNS = (1, 4, 7, 10, 13)
-TOPS = (0, 5, 2, 6, 3)   # fixed, so the icon is byte for byte reproducible
+def add(px, glow, strength):
+    """Additive light, the way the game lays its enchantment glint over an item."""
+    return tuple(min(255, int(c + g * strength)) for c, g in zip(px[:3], glow[:3])) + (px[3],)
+
+
+SKY = (0x2B, 0x2D, 0x33, 0xFF)       # storm grey
+OUTLINE = (0x12, 0x13, 0x16, 0xFF)
+
+
+def rain_runs():
+    """The streaks in the vanilla rain texture, each as its column of pixels, longest
+    first. The texture is mostly empty: in game many columns of it overlap, so the
+    icon gathers its longer streaks rather than cropping one sparse window."""
+    rain = vanilla("environment/rain.png")
+    runs = []
+    for x in range(64):
+        y = 0
+        while y < 256:
+            if rain[y][x][3]:
+                start = y
+                while y < 256 and rain[y][x][3]:
+                    y += 1
+                if y - start >= 7:
+                    runs.append([rain[k][x] for k in range(start, y)])
+            else:
+                y += 1
+    runs.sort(key=lambda run: -len(run))
+    return runs
+
+
+# (grid column, top row) for each streak on the 32x32 rain grid; fixed so the
+# icon is byte for byte reproducible
+STREAKS = ((1, 3), (3, 19), (5, 9), (7, 25), (9, 1), (11, 14), (13, 22), (15, 6),
+           (17, 17), (19, 27), (21, 2), (23, 12), (25, 21), (27, 7), (29, 16),
+           (31, 0), (2, 29), (10, 28), (18, 30), (26, 30))
+
+
+def rain_field(size=32):
+    """size x size grid of rain-streak pixels (or None). Each streak pixel keeps its
+    place and its strength along the streak, drawn brighter than the faint daylight
+    blue of the texture so it reads on a storm sky."""
+    runs = rain_runs()
+    out = [[None] * size for _ in range(size)]
+    for i, (column, top) in enumerate(STREAKS):
+        for k, (r, g, b, a) in enumerate(runs[i % len(runs)]):
+            y = top + k
+            if y < size:
+                strength = min(1.0, a / 200.0)
+                out[y][column] = (min(255, r + 120), min(255, g + 125), min(255, b + 60),
+                                  int(255 * strength))
+    return out
+
+
+GLINT = 0.7      # how strongly the glint lights the boots; enough to read purple at 32px
+
+
+def glinted(item):
+    """The item with the enchantment glint added over its opaque pixels: the glint
+    texture's bright bands, slanted the way they sweep across a held item."""
+    glint = vanilla("misc/enchanted_glint_item.png")
+    out = []
+    for y, row in enumerate(item):
+        line = []
+        for x, px in enumerate(row):
+            if px[3] == 0:
+                line.append(px)
+            else:
+                g = glint[(y * 4) % 128][(x * 6 + y * 6 + 20) % 128]
+                line.append(add(px, g, GLINT))
+        out.append(line)
+    return out
+
+
+def paint(canvas, sprite, left, top, n):
+    for y, row in enumerate(sprite):
+        for x, px in enumerate(row):
+            if px[3]:
+                for dy in range(n):
+                    for dx in range(n):
+                        canvas[top + y * n + dy][left + x * n + dx] = px
+
+
+def stormy():
+    canvas = [[SKY] * 128 for _ in range(128)]
+    rain = rain_field(32)
+    for y in range(128):
+        for x in range(128):
+            px = rain[y // 4][x // 4]
+            if px:
+                canvas[y][x] = over(SKY, px)
+    return canvas
+
+
+def shade(px, f):
+    return tuple(min(255, int(c * f)) for c in px[:3]) + (255,)
 
 
 def build_icon():
-    """Rain falling onto ice: the enchantment freezes Blocks.ICE underfoot, so
-    vanilla ice is the ground and the streaks are what puts you on it."""
-    ice = [[shade(px, 0.88) for px in row] for row in vanilla("block/ice.png")]
-    for column, top in zip(COLUMNS, TOPS):
-        for y in range(top, min(15, top + 4)):
-            ice[y][column] = RAIN
-        ice[min(15, top + 4)][column] = DROP
-    return scale(ice, 8)
+    """Boots and a slab of ice both at x6, rain at x4: the ice is a small platform
+    as wide as the boots, hanging in the storm with rain falling past below it.
+    The slab is lit the way the game lights a block: its top face full bright, its
+    front face at 80%."""
+    canvas = stormy()
+    ice = vanilla("block/ice.png")
+    n, left, top = 6, 16, 90
+    rows = 4
+    for y in range(top - 2, top + rows * n + 2):
+        for x in range(left - 2, left + 16 * n + 2):
+            canvas[y][x] = OUTLINE
+    # rows 6-9 of the ice texture carry its bright streaks; drawn opaque, since
+    # the block's own translucency would just show the storm through it
+    for ty in range(rows):
+        f = 1.0 if ty == 0 else 0.8
+        for tx in range(16):
+            px = shade(ice[ty + 6][tx], f)
+            for dy in range(n):
+                for dx in range(n):
+                    canvas[top + ty * n + dy][left + tx * n + dx] = px
+    paint(canvas, glinted(vanilla("item/iron_boots.png")), left, top - 13 * n, n)
+    return canvas
 
 
 if __name__ == "__main__":
