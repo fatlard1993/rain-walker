@@ -22,9 +22,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class RainWalker implements ModInitializer {
 	public static final String MOD_ID = "rain-walker";
+	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public static final ResourceKey<Enchantment> RAIN_WALKER =
 		ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(MOD_ID, "rain_walker"));
@@ -46,7 +49,7 @@ public class RainWalker implements ModInitializer {
 			PandoricalApi.content().registerModAssets(MOD_ID);
 		}
 
-		System.out.println("[rain-walker] Rain Walker enchantment loaded");
+		LOGGER.info("Rain Walker enchantment loaded");
 
 		// Sweep expired ice platforms each server tick
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
