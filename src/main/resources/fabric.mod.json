@@ -3,7 +3,7 @@
 	"id": "rain-walker",
 	"version": "${version}",
 	"name": "Rain Walker",
-	"description": "Adds the Rain Walker enchantment - run through the rain on ice platforms",
+	"description": "An enchantment for boots: ice forms underfoot as you fall in the rain, and you land soft",
 	"authors": [
 		"justfatlard"
 	],
