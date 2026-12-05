@@ -3,6 +3,11 @@
 		"A boot enchantment. Caught running or falling in the rain, you get a fleeting ice platform underfoot, so you can sprint across open ground without slowing down or taking fall damage."
 	],
 	"versions": {
+		"2.0.9": [
+			"Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
+			"A mod menu icon: enchanted iron boots standing on a floating slab of ice in a dark storm, vanilla rain streaks falling past.",
+			"Describes itself in one short line of what it adds."
+		],
 		"2.0.8": [
 			"Rain walker comes from the enchanting table too."
 		],
