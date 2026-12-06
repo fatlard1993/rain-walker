@@ -3,6 +3,9 @@
 		"A boot enchantment. Caught running or falling in the rain, you get a fleeting ice platform underfoot, so you can sprint across open ground without slowing down or taking fall damage."
 	],
 	"versions": {
+		"2.0.10": [
+			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
+		],
 		"2.0.9": [
 			"Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
 			"A mod menu icon: enchanted iron boots standing on a floating slab of ice in a dark storm, vanilla rain streaks falling past.",
