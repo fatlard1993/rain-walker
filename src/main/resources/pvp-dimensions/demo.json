@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Rainwalker", "disguise": "minecraft:drowned" },
     "name": "Rain Walker",
     "icon": "minecraft:diamond_boots",
     "about": [
