@@ -3,6 +3,9 @@
 		"A boot enchantment. Caught running or falling in the rain, you get a fleeting ice platform underfoot, so you can sprint across open ground without slowing down or taking fall damage."
 	],
 	"versions": {
+		"2.0.11": [
+			"The demo's guide is Rainwalker as a drowned, where npcd is installed."
+		],
 		"2.0.10": [
 			"Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
 		],
