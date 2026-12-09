@@ -17,10 +17,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,6 +84,9 @@ public class RainWalker implements ModInitializer {
 	}
 
 	public static boolean createIcePlatform(LivingEntity entity, Level world, int level) {
+		// As vanilla's Frost Walker: a mob only changes the world where mobs are allowed to grief it.
+		if (!mayChangeBlocks(entity, world)) return false;
+
 		BlockPos entityPos = entity.blockPosition();
 		BlockPos belowPos = entityPos.below();
 
@@ -107,5 +112,10 @@ public class RainWalker implements ModInitializer {
 		}
 
 		return false;
+	}
+
+	/** Players and armour stands always; a mob only with the mob_griefing game rule on. */
+	public static boolean mayChangeBlocks(LivingEntity entity, Level world) {
+		return !(entity instanceof Mob) || (world instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_GRIEFING));
 	}
 }

@@ -12,6 +12,7 @@ A Fabric mod that adds the **Rain Walker** boot enchantment: conjure a fleeting 
 - Creates a temporary block of ice under your feet while you're in the air and moving down (falling, or the back half of a jump), exposed to open sky, and it's raining where you are
 - Prevents fall damage while the ice platform is placed
 - Ice disappears after roughly 1-2 seconds and leaves no water behind
+- A mob wearing the boots gets the ice too, but only where the `mob_griefing` game rule lets mobs change the world, as with Frost Walker
 - Mutually exclusive with Frost Walker and Depth Strider
 
 ## Getting One
