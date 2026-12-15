@@ -77,7 +77,7 @@ public final class BookOfferDialogue {
 		}
 
 		return DialogueRegistry.Reply.of(
-			"Boots. Go on then, out you go - it only makes sense while it is raining, "
+			"Boots. Go on then, out you go. It only makes sense while it is raining, "
 			+ "and you will not believe me about it until you have seen it.")
 			.walkAway("*head out into the rain*");
 	}
