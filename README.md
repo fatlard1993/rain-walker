@@ -4,7 +4,7 @@
 
 **Rain Walker** is a boot enchantment: caught running or falling in the rain, you get a step of ice underfoot, so open ground is a sprint and a drop is a soft landing.
 
-![Ice forming underfoot in the rain, a step at a time](img.png)
+![Steps of ice left in the air in the rain, one under each fall, over a wooded hillside](screenshots/rain-steps.jpg)
 
 ## Features
 
