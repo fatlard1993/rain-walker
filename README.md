@@ -4,8 +4,6 @@
 
 **Rain Walker** is a boot enchantment: caught running or falling in the rain, you get a step of ice underfoot, so open ground is a sprint and a drop is a soft landing.
 
-## Screenshots
-
 ![Ice forming underfoot in the rain, a step at a time](img.png)
 
 ## Features
@@ -17,11 +15,11 @@
 - A mob wearing the boots gets the ice too, but only where the `mob_griefing` game rule lets mobs change the world, as with Frost Walker
 - Mutually exclusive with Frost Walker and Depth Strider
 
-## Getting One
+## Getting one
 
 The enchanting table offers it on boots, among everything else it might offer, a librarian may stock the book among their trades, and it turns up in loot; none of these is a plan.
 
-With [village-quests](https://github.com/fatlard1993/village-quests) installed, a librarian who trusts you a great deal can be asked what is to be done about all this rain, while it is raining and only then. They have a book for it, for 32 emeralds.
+With [Village Quests](https://github.com/fatlard1993/village-quests) installed, a librarian who trusts you a great deal can be asked what is to be done about all this rain, while it is raining and only then. They have a book for it, for 32 emeralds.
 
 ## For server owners
 
@@ -31,7 +29,7 @@ The librarian's question about the rain opens at 60 Village Quests reputation wi
 
 ### Pandorical
 
-Rain Walker runs server-side, and Pandorical is required: the server will not load this mod without it. It syncs the enchantment's translations through Pandorical's content sync, and that is the whole of its Pandorical usage; there is no custom UI.
+Rain Walker runs server-side, beside [Fabric API](https://modrinth.com/mod/fabric-api), and [Pandorical](https://github.com/fatlard1993/pandorical) is required: the server will not load this mod without it. It syncs the enchantment's translations through Pandorical's content sync, and that is the whole of its Pandorical usage; there is no custom UI.
 
 Clients are the optional half, and the stake is only the name. A player on a Pandorical client sees "Rain Walker"; a player on a vanilla client sees the raw translation key. The enchantment works identically either way.
 
