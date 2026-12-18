@@ -1,5 +1,7 @@
 # Rain Walker
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/rain-walker"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 **Rain Walker** is a boot enchantment: caught running or falling in the rain, you get a step of ice underfoot, so open ground is a sprint and a drop is a soft landing.
 
 ## Screenshots
