@@ -4,9 +4,6 @@
 	],
 	"group": "Tools and gear",
 	"versions": {
-		"2.0.16": [
-			"The readme shows the mod at work in pictures that each earn their place, cropped to their subject and no heavier than a readme needs."
-		],
 		"2.0.13": [
 			"A mob wearing rain walker boots only lays ice when the mob_griefing game rule is on, as with frost walker."
 		],
