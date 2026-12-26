@@ -45,29 +45,29 @@ public final class BookOfferDialogue {
 
 			return List.of(new DialogueRegistry.DialogueOption(
 				OPTION_ID,
-				Component.literal("Is there anything to be done about all this rain?"),
+				Component.literal("Do you have a book for this rain?"),
 				MIN_REPUTATION, Integer.MAX_VALUE));
 		});
 
 		// The question opens the offer; the purchase is its own button. The old
 		// handler charged the moment the question was clicked.
 		DialogueRegistry.registerRichDialogueHandler(OPTION_ID, (villager, player, optionId) ->
-			DialogueRegistry.Reply.of("Funny you should ask, on today of all days. There is a book for it. " + PRICE
-					+ " emeralds, and only while I am in this mood about the weather.")
-				.option("*pay the " + PRICE + " emeralds*", BookOfferDialogue::sell)
-				.walkAway("I'll take my chances wet."));
+			DialogueRegistry.Reply.of("I do! It's called Rain Walker, and it goes on your boots. It costs " + PRICE
+					+ " emeralds, and I only sell it while it's raining. Would you like it?")
+				.option("Pay " + PRICE + " emeralds", BookOfferDialogue::sell)
+				.walkAway("Not today, thank you."));
 	}
 
 	private static DialogueRegistry.Reply sell(net.minecraft.world.entity.npc.villager.Villager villager,
 			ServerPlayer player, String optionId) {
 		if (countEmeralds(player) < PRICE) {
-			return DialogueRegistry.Reply.of("That is not " + PRICE + " emeralds. And the mood passes with the weather, mind.")
-				.walkAway("*count your pockets*");
+			return DialogueRegistry.Reply.of("You don't have enough. It costs " + PRICE + " emeralds. Come back while it's still raining.")
+				.walkAway("I'll come back.");
 		}
 
 		ItemStack book = enchantedBook(player);
 		if (book == null) {
-			return DialogueRegistry.Reply.of("...I had it here somewhere. Come back.")
+			return DialogueRegistry.Reply.of("I'm sorry, I can't find the book. Please try again later.")
 				.walkAway("I'll come back.");
 		}
 
@@ -77,9 +77,9 @@ public final class BookOfferDialogue {
 		}
 
 		return DialogueRegistry.Reply.of(
-			"Boots. Go on then, out you go. It only makes sense while it is raining, "
-			+ "and you will not believe me about it until you have seen it.")
-			.walkAway("*head out into the rain*");
+			"Here you are! Put it on your boots with an anvil, then go out in the rain and jump. Ice appears under your feet "
+				+ "as you come down, so a fall won't hurt you. It only works while it's raining.")
+			.walkAway("Thank you!");
 	}
 
 	/** Null when the enchantment is not in this world's registry, rather than a crash. */
