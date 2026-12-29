@@ -31,7 +31,7 @@ The librarian's question about the rain opens at 60 Village Quests reputation wi
 
 Rain Walker runs server-side, beside [Fabric API](https://modrinth.com/mod/fabric-api), and [Pandorical](https://github.com/fatlard1993/pandorical) is required: the server will not load this mod without it. It syncs the enchantment's translations through Pandorical's content sync, and that is the whole of its Pandorical usage; there is no custom UI.
 
-Clients are the optional half, and the stake is only the name. A player on a Pandorical client sees "Rain Walker"; a player on a vanilla client sees the raw translation key. The enchantment works identically either way.
+Players need Pandorical on their own game as well: a server running it turns away a Java game without it. It is also what gives them the enchantment's name, "Rain Walker".
 
 ### Development
 
