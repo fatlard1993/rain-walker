@@ -15,10 +15,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,6 +41,8 @@ public class RainWalker implements ModInitializer {
 	private record Platform(BlockState replaced, long removeAt) {}
 
 	private static final Map<GlobalPos, Platform> icePlatforms = new ConcurrentHashMap<>();
+	/** Ticks between asking for land that has not come: a ticket lasts longer than this. */
+	private static final int ASK_AGAIN = 100;
 
 	@Override
 	public void onInitialize() {
@@ -60,7 +64,12 @@ public class RainWalker implements ModInitializer {
 
 			while (iterator.hasNext()) {
 				Map.Entry<GlobalPos, Platform> entry = iterator.next();
-				if (currentTick < entry.getValue().removeAt()) continue;
+				long late = currentTick - entry.getValue().removeAt();
+				if (late < 0) continue;
+				if (!isLandHere(server, entry.getKey())) {
+					if (late % ASK_AGAIN == 0) askForLand(server, entry.getKey());
+					continue;
+				}
 				iterator.remove();
 				restore(server, entry.getKey(), entry.getValue());
 			}
@@ -71,6 +80,24 @@ public class RainWalker implements ModInitializer {
 			icePlatforms.forEach((pos, platform) -> restore(server, pos, platform));
 			icePlatforms.clear();
 		});
+	}
+
+	/** Whether the ice and what lies beside it, which putting a block back reads, can be read without the server stopping to load them. */
+	private static boolean isLandHere(MinecraftServer server, GlobalPos where) {
+		ServerLevel world = server.getLevel(where.dimension());
+		if (world == null) return true;
+		BlockPos pos = where.pos();
+		for (int x = pos.getX() - 1 >> 4; x <= pos.getX() + 1 >> 4; x++) {
+			for (int z = pos.getZ() - 1 >> 4; z <= pos.getZ() + 1 >> 4; z++) {
+				if (world.getChunkSource().getChunkNow(x, z) == null) return false;
+			}
+		}
+		return true;
+	}
+
+	/** Whoever laid it has gone, by a portal or a teleport. It is loaded in its own time, and the ice melts then. */
+	private static void askForLand(MinecraftServer server, GlobalPos where) {
+		server.getLevel(where.dimension()).getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, ChunkPos.containing(where.pos()), 1);
 	}
 
 	private static void restore(MinecraftServer server, GlobalPos where, Platform platform) {

@@ -9,7 +9,8 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"justfatlard.rain_walker.gametest.SmokeTest",
-			"justfatlard.rain_walker.gametest.MobsAskFirst"
+			"justfatlard.rain_walker.gametest.MobsAskFirst",
+			"justfatlard.rain_walker.gametest.IceMeltsUnattended"
 		]
 	},
 	"depends": {
